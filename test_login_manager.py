@@ -153,9 +153,28 @@ class TestLoginManager(unittest.TestCase):
 
         for username, password in invalid_cases:
             with self.subTest(method="login", username=username, password=password):
-                with self.assertRaises(ValueError):
-                    self.login_manager.login(username, password)
+                mock_auth_service = Mock(spec=AuthenticationService)
+                mock_auth_service.verify_password.return_value = True
+                login_manager = LoginManager(mock_auth_service)
+
+                with self.assertRaises(ValueError) as context:
+                    login_manager.login(username, password)
+                self.assertEqual(
+                    str(context.exception),
+                    "Username and password must be non-empty strings!",
+                )
+                mock_auth_service.verify_password.assert_not_called()
+                self.assertIsNone(login_manager.get_logged_in_user())
 
             with self.subTest(method="signup", username=username, password=password):
-                with self.assertRaises(ValueError):
-                    self.login_manager.signup(username, password)
+                mock_auth_service = Mock(spec=AuthenticationService)
+                login_manager = LoginManager(mock_auth_service)
+
+                with self.assertRaises(ValueError) as context:
+                    login_manager.signup(username, password)
+                self.assertEqual(
+                    str(context.exception),
+                    "Username and password must be non-empty strings!",
+                )
+                mock_auth_service.create_user.assert_not_called()
+                self.assertIsNone(login_manager.get_logged_in_user())

@@ -8,9 +8,17 @@ class LoginManager:
     def get_logged_in_user(self):
         return self._logged_in_user
 
+    @staticmethod
+    def _validate_credentials(username, password):
+        if not isinstance(username, str) or not username:
+            raise ValueError("Username and password must be non-empty strings!")
+        if not isinstance(password, str) or not password:
+            raise ValueError("Username and password must be non-empty strings!")
+
     def login(self, username, password):
         if self._logged_in_user is not None:
             raise ValueError("Already logged in!")
+        self._validate_credentials(username, password)
         if not self._authentication_service.verify_password(username, password):
             raise ValueError("Invalid username or password!")
         self._logged_in_user = username
@@ -18,6 +26,7 @@ class LoginManager:
     def signup(self, username, password):
         if self._logged_in_user is not None:
             raise ValueError("Already logged in!")
+        self._validate_credentials(username, password)
         self._authentication_service.create_user(username, password)
 
     def logout(self):
